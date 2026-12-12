@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vial Video — অ্যাডমিন প্যানেল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- Firebase Config Warning -->
+  <div id="configWarning" class="setup-notice hidden">
+    <span>⚠️ প্রথমে <code>FIREBASE/firebase-config.js</code> ফাইলে আপনার Firebase প্রজেক্টের তথ্য বসান।</span>
+  </div>
+
+  <!-- Login Screen -->
+  <section id="loginSection" class="login-wrapper">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-logo"><span>V</span></div>
+        <div>
+          <h1>Vial Video</h1>
+          <p>অ্যাডমিন প্যানেল লগইন</p>
+        </div>
+      </div>
+
+      <form id="loginForm" class="form-stack">
+        <div class="form-group">
+          <label for="loginEmail">অ্যাডমিন ইমেইল *</label>
+          <input type="email" id="loginEmail" placeholder="admin@example.com" required autocomplete="email" />
+        </div>
+
+        <div class="form-group">
+          <label for="loginPassword">পাসওয়ার্ড *</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" required autocomplete="current-password" />
+        </div>
+
+        <div id="loginError" class="error-box hidden"></div>
+
+        <button type="submit" id="loginSubmitBtn" class="btn-primary full-width">
+          লগইন করুন
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <a href="../USER-WEBSITE/index.html" class="back-link">← ইউজার ওয়েবসাইটে ফিরে যান</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated Admin Dashboard -->
+  <div id="dashboardSection" class="dashboard-wrapper hidden">
+    <!-- Top Header -->
+    <header class="admin-header">
+      <div class="container header-inner">
+        <div class="header-left">
+          <div class="brand-logo small"><span>V</span></div>
+          <div>
+            <h1 class="header-title">Vial Video — অ্যাডমিন প্যানেল</h1>
+            <span class="admin-email-badge" id="adminEmailDisplay">admin</span>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="../USER-WEBSITE/index.html" target="_blank" class="btn-outline">ওয়েবসাইট দেখুন</a>
+          <button id="logoutBtn" class="btn-danger-outline" type="button">লগআউট</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container admin-main">
+      <!-- Overview Stats -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-label">মোট ইউজার</span>
+          <strong class="stat-num cyan" id="statTotalUsers">০</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">মোট ভিডিও</span>
+          <strong class="stat-num pink" id="statTotalVideos">০</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">মোট ভিউ / ক্লিক</span>
+          <strong class="stat-num gold" id="statTotalViews">০</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">বিজ্ঞাপন লিমিট</span>
+          <strong class="stat-num purple" id="statAdLimit">২টি</strong>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="admin-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="videosTab" role="tab">ভিডিও যোগ ও লিস্ট</button>
+        <button class="tab-btn" data-tab="adsTab" role="tab">বিজ্ঞাপন সেটিংস</button>
+        <button class="tab-btn" data-tab="settingsTab" role="tab">চ্যানেল ও সেটিংস</button>
+      </nav>
+
+      <!-- TAB 1: Video Management -->
+      <section id="videosTab" class="tab-panel active">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 id="videoFormTitle">নতুন ভিডিও যোগ করুন (ডেমো ইমেজ সহ)</h2>
+            <button id="cancelEditBtn" class="btn-outline hidden" type="button">এডিট বাতিল</button>
+          </div>
+
+          <form id="videoForm" class="form-grid">
+            <input type="hidden" id="editVideoId" value="" />
+
+            <div class="form-group span-2">
+              <label for="videoTitle">ভিডিও শিরোনাম *</label>
+              <input type="text" id="videoTitle" placeholder="যেমন: কক্সবাজার ড্রোন ভিউ ৪কে" required />
+            </div>
+
+            <div class="form-group">
+              <label for="videoCategory">ক্যাটাগরি *</label>
+              <select id="videoCategory">
+                <option value="ট্রেন্ডিং">ট্রেন্ডিং</option>
+                <option value="মিউজিক">মিউজিক</option>
+                <option value="টেক">টেক</option>
+                <option value="বিনোদন">বিনোদন</option>
+                <option value="__custom__">কাস্টম ক্যাটাগরি লিখুন...</option>
+              </select>
+            </div>
+
+            <div class="form-group hidden" id="customCategoryWrap">
+              <label for="customCategoryInput">কাস্টম ক্যাটাগরির নাম *</label>
+              <input type="text" id="customCategoryInput" placeholder="যেমন: গেমিং" />
+            </div>
+
+            <div class="form-group">
+              <label for="videoDuration">সময়কাল (Duration) *</label>
+              <input type="text" id="videoDuration" placeholder="02:45" value="02:45" required />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="demoImageFile">ডেমো ইমেজ আপলোড করুন (Cloudinary API দিয়ে)</label>
+              <div class="file-upload-box">
+                <input type="file" id="demoImageFile" accept="image/*" />
+                <button type="button" id="uploadCloudinaryBtn" class="btn-secondary-accent">
+                  Cloudinary-তে আপলোড করুন
+                </button>
+              </div>
+              <div id="uploadProgressWrap" class="progress-wrap hidden">
+                <div id="uploadProgressBar" class="progress-bar"></div>
+              </div>
+              <small class="hint-text" id="cloudinaryHint">
+                টিপস: "চ্যানেল ও সেটিংস" ট্যাবে Cloudinary Cloud Name ও Unsigned Preset সেট করা থাকতে হবে।
+              </small>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="videoThumbnailUrl">অথবা সরাসরি ডেমো ইমেজ / থাম্বনেইল URL দিন *</label>
+              <input type="url" id="videoThumbnailUrl" placeholder="https://res.cloudinary.com/..." required />
+            </div>
+
+            <div id="thumbPreviewWrap" class="thumb-preview-wrap span-2 hidden">
+              <img id="thumbPreviewImg" src="" alt="Thumbnail Preview" />
+            </div>
+
+            <div class="form-actions span-2">
+              <button type="submit" id="saveVideoBtn" class="btn-primary">ভিডিও সেভ করুন</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Video List -->
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>সকল ভিডিও তালিকা</h2>
+            <span class="badge-pill" id="adminVideoCountBadge">০টি ভিডিও</span>
+          </div>
+
+          <div id="adminVideoList" class="admin-video-list">
+            <p class="muted-text">লোড হচ্ছে...</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: Advertisement Settings -->
+      <section id="adsTab" class="tab-panel hidden">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>ডাইরেক্ট লিংক বিজ্ঞাপন ও লিমিট সেটিংস</h2>
+          </div>
+
+          <form id="adsForm" class="form-grid">
+            <div class="form-group toggle-row span-2">
+              <div>
+                <strong>বিজ্ঞাপন সিস্টেম চালু রাখুন</strong>
+                <p class="hint-text">বন্ধ থাকলে ডেমো ইমেজে ক্লিক করলে সরাসরি চ্যানেল পপআপ দেখাবে।</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="adEnabled" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="form-group toggle-row span-2">
+              <div>
+                <strong>ওয়েবসাইটে প্রবেশের সময় বিজ্ঞাপন (Entry Ad)</strong>
+                <p class="hint-text">ইউজার প্রথমবার সাইটে ঢুকলে স্পন্সরড বিজ্ঞাপন দেখাবে।</p>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="entryAdEnabled" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="directLink1">Direct Link Advertisement URL 1</label>
+              <input type="url" id="directLink1" placeholder="https://ad-network.com/direct-link-1" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="directLink2">Direct Link Advertisement URL 2</label>
+              <input type="url" id="directLink2" placeholder="https://ad-network.com/direct-link-2" />
+            </div>
+
+            <div class="form-group">
+              <label for="adLimit">দৈনিক বিজ্ঞাপন লিমিট (প্রতি ইউজার)</label>
+              <input type="number" id="adLimit" min="0" max="50" value="2" />
+              <small class="hint-text">0 দিলে আনলিমিটেড; যেমন 2 দিলে প্রতি ইউজার দিনে সর্বোচ্চ ২টি অ্যাড দেখবে।</small>
+            </div>
+
+            <div class="form-group">
+              <label for="entryAdTitle">প্রবেশ বিজ্ঞাপনের শিরোনাম</label>
+              <input type="text" id="entryAdTitle" value="স্বাগতম Vial Video-তে!" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="entryAdDesc">প্রবেশ বিজ্ঞাপনের বিবরণ</label>
+              <textarea id="entryAdDesc" rows="2"></textarea>
+            </div>
+
+            <div class="form-actions span-2">
+              <button type="submit" class="btn-primary">বিজ্ঞাপন সেটিংস সেভ করুন</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: Channels, Cloudinary & General Website Settings -->
+      <section id="settingsTab" class="tab-panel hidden">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2>WhatsApp, Telegram ও Cloudinary সেটিংস</h2>
+          </div>
+
+          <form id="settingsForm" class="form-grid">
+            <div class="form-group">
+              <label for="whatsappLink">WhatsApp চ্যানেল লিংক</label>
+              <input type="url" id="whatsappLink" placeholder="https://whatsapp.com/channel/..." />
+            </div>
+
+            <div class="form-group">
+              <label for="telegramLink">Telegram চ্যানেল লিংক</label>
+              <input type="url" id="telegramLink" placeholder="https://t.me/your_channel" />
+            </div>
+
+            <div class="form-group">
+              <label for="cloudinaryCloudName">Cloudinary Cloud Name</label>
+              <input type="text" id="cloudinaryCloudName" placeholder="যেমন: dxyz12345" />
+            </div>
+
+            <div class="form-group">
+              <label for="cloudinaryUploadPreset">Cloudinary Unsigned Upload Preset</label>
+              <input type="text" id="cloudinaryUploadPreset" placeholder="যেমন: vial_video_unsigned" />
+            </div>
+
+            <div class="form-group">
+              <label for="siteName">ওয়েবসাইটের নাম</label>
+              <input type="text" id="siteName" value="Vial Video" />
+            </div>
+
+            <div class="form-group">
+              <label for="heroBadge">হিরো ব্যাজ টেক্সট</label>
+              <input type="text" id="heroBadge" value="ফ্রি এইচডি ভিডিও ও হাই-স্পিড অ্যাক্সেস" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="heroTitle">হিরো শিরোনাম</label>
+              <input type="text" id="heroTitle" value="স্বাগতম Vial Video-তে" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="heroSubtitle">হিরো বিবরণ</label>
+              <textarea id="heroSubtitle" rows="2"></textarea>
+            </div>
+
+            <div class="form-group span-2">
+              <label for="footerText">ফুটার টেক্সট</label>
+              <input type="text" id="footerText" value="© ২০২৬ Vial Video — সর্বস্বত্ব সংরক্ষিত" />
+            </div>
+
+            <div class="form-actions span-2">
+              <button type="submit" class="btn-primary">সব সেটিংস সেভ করুন</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="adminToast" class="toast hidden" role="status"></div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
