@@ -20,7 +20,7 @@ import {
   serverTimestamp,
   getCountFromServer
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { firebaseConfig, isFirebaseConfigured } from "../../FIREBASE/firebase-config.js";
+import { firebaseConfig, isFirebaseConfigured } from "./firebase-config.js";
 
 // ----------------------------------------------------------------------------
 // State
