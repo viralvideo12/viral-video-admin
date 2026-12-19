@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vial Video — অ্যাডমিন প্যানেল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #06060e;
+      --surface: #0f1120;
+      --surface-2: #15182e;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(168, 85, 247, 0.4);
+      --purple: #8b5cf6;
+      --pink: #ec4899;
+      --cyan: #22d3ee;
+      --gold: #facc15;
+      --green: #22c55e;
+      --red: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --grad: linear-gradient(135deg, #8b5cf6 0%, #ec4899 55%, #22d3ee 100%);
+      --grad-btn: linear-gradient(135deg, #d946ef 0%, #ec4899 50%, #8b5cf6 100%);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Hind Siliguri', 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(circle at 10% 0%, rgba(139, 92, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 90% 10%, rgba(34, 211, 238, 0.12), transparent 40%);
+      background-attachment: fixed;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border-glow);
+      border-radius: 22px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      padding: 2px;
+      background: var(--grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .logo-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      background: #0b0d18;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--cyan);
+    }
+    .brand-title {
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #f472b6, #c084fc, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .auth-sub { color: var(--muted); font-size: 13.5px; margin-bottom: 18px; line-height: 1.5; }
+    .error-banner {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(244, 63, 94, 0.14);
+      border: 1px solid rgba(244, 63, 94, 0.38);
+      color: #fecdd3;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .error-banner.show { display: block; }
+
+    /* Form Controls */
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #0a0c18;
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--cyan);
+    }
+    .field textarea { resize: vertical; min-height: 76px; }
+    .field-hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0 14px;
+    }
+    @media (min-width: 720px) {
+      .form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: opacity 0.15s, transform 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--grad-btn); color: #fff; }
+    .btn-cyan { background: linear-gradient(135deg, #0891b2, #22d3ee); color: #05121d; }
+    .btn-ghost { background: rgba(148, 163, 184, 0.12); border: 1px solid var(--border); color: #e2e8f0; }
+    .btn-danger { background: rgba(244, 63, 94, 0.16); border: 1px solid rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .btn-success { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-full { width: 100%; height: 44px; font-size: 14px; }
+
+    /* App Layout */
+    .app-shell { display: none; min-height: 100vh; }
+    .app-shell.active { display: flex; }
+
+    .sidebar {
+      width: 248px;
+      background: #0b0d1a;
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 80;
+      transform: translateX(0);
+      transition: transform 0.25s ease;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; flex: 1; }
+    .nav-item {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: left;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-item:hover { background: rgba(148, 163, 184, 0.08); color: var(--text); }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.26), rgba(236, 72, 153, 0.12));
+      border: 1px solid rgba(168, 85, 247, 0.38);
+      color: #fff;
+    }
+    .sidebar-foot {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .admin-email {
+      font-size: 11.5px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: 248px;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(6, 6, 14, 0.86);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .page-title { font-size: 18px; font-weight: 700; }
+
+    .content { padding: 18px; max-width: 1240px; width: 100%; margin: 0 auto; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 75;
+    }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .main-area { margin-left: 0; }
+      .menu-btn { display: inline-flex; }
+    }
+
+    /* Cards & KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 14px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .kpi-val.pink { color: var(--pink); }
+    .kpi-val.cyan { color: var(--cyan); }
+    .kpi-val.purple { color: #c084fc; }
+    .kpi-val.gold { color: var(--gold); }
+    .kpi-val.green { color: var(--green); }
+
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .panel-head h3 { font-size: 16px; font-weight: 700; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      text-align: left;
+      font-size: 13px;
+      vertical-align: middle;
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+    .thumb-mini {
+      width: 64px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 6px;
+      background: #070811;
+      display: block;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .pill-green { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .pill-red { background: rgba(244, 63, 94, 0.16); color: #fda4af; }
+    .pill-cyan { background: rgba(34, 211, 238, 0.15); color: #67e8f9; }
+    .pill-gold { background: rgba(250, 204, 21, 0.14); color: #fde047; }
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Upload Box */
+    .upload-box {
+      border: 1.5px dashed rgba(168, 85, 247, 0.42);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(139, 92, 246, 0.06);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .upload-preview {
+      width: 112px;
+      height: 68px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #080a14;
+      border: 1px solid var(--border);
+    }
+
+    /* Switch */
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #0a0c18;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .switch-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--pink); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(3, 4, 10, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 600px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-glow);
+      border-radius: 18px;
+      padding: 20px;
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-head h3 { font-size: 17px; }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      font-size: 18px;
+    }
+
+    /* Info Note */
+    .info-note {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      color: #a5f3fc;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .warn-note {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.26);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 250;
+      padding: 11px 18px;
+      border-radius: 12px;
+      background: #171a31;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      max-width: 90vw;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { border-color: rgba(244, 63, 94, 0.6); color: #fecdd3; }
+  </style>
+</head>
+<body>
+  <!-- Auth Screen -->
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="logo-box"><div class="logo-inner">V</div></div>
+        <div>
+          <div class="brand-title">Vial Video</div>
+          <div style="font-size:12px;color:var(--muted);">Admin Control Panel</div>
+        </div>
+      </div>
+      <p class="auth-sub">শুধুমাত্র Firestore-এ অনুমোদিত (<code>admins/{uid}</code>) অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+      <div class="error-banner" id="authError"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginEmail">অ্যাডমিন ইমেইল</label>
+          <input id="loginEmail" type="email" required autocomplete="email" placeholder="admin@example.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">পাসওয়ার্ড</label>
+          <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+        <button class="btn btn-primary btn-full" id="loginBtn" type="submit">লগইন করুন</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Main Admin Shell -->
+  <div class="app-shell" id="appShell">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand-row">
+        <div class="logo-box"><div class="logo-inner">V</div></div>
+        <div>
+          <div class="brand-title">Vial Video</div>
+          <div style="font-size:11px;color:var(--muted);">Firebase Spark Admin</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-tab="dashboard" type="button">📊 ড্যাশবোর্ড</button>
+        <button class="nav-item" data-tab="videos" type="button">🎬 ভিডিও ম্যানেজমেন্ট</button>
+        <button class="nav-item" data-tab="categories" type="button">🏷️ ক্যাটাগরি</button>
+        <button class="nav-item" data-tab="users" type="button">👥 ইউজার ম্যানেজমেন্ট</button>
+        <button class="nav-item" data-tab="settings" type="button">⚙️ ওয়েবসাইট ও সোশ্যাল</button>
+        <button class="nav-item" data-tab="unlock" type="button">🔓 আনলক ও সীমা</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="admin-email" id="adminEmailLabel">—</div>
+        <button class="btn btn-danger btn-sm" id="logoutBtn" type="button">লগআউট</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menuBtn" type="button">☰</button>
+          <h1 class="page-title" id="pageTitle">ড্যাশবোর্ড</h1>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="refreshAllBtn" type="button">↻ রিফ্রেশ</button>
+      </header>
+
+      <main class="content">
+        <!-- DASHBOARD TAB -->
+        <section class="tab-pane active" id="tab-dashboard">
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">মোট ইউজার</div><div class="kpi-val purple" id="kpiTotalUsers">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">আজকের ইউজার</div><div class="kpi-val cyan" id="kpiTodayUsers">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">মোট ভিডিও</div><div class="kpi-val gold" id="kpiTotalVideos">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">মোট আনলক</div><div class="kpi-val pink" id="kpiTotalUnlocks">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">রেকর্ডকৃত অ্যাড ইভেন্ট</div><div class="kpi-val purple" id="kpiAdEvents">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Watch Clicks</div><div class="kpi-val cyan" id="kpiWatchActivity">0</div></div>
+            <div class="kpi-card"><div class="kpi-label">Download Clicks</div><div class="kpi-val green" id="kpiDownloadActivity">0</div></div>
+          </div>
+
+          <div class="info-note">
+            সব ডেটা সরাসরি Firebase Firestore থেকে লোড হচ্ছে। <strong>Recorded Ad Events</strong> হলো ক্লায়েন্ট-সাইড থেকে রেকর্ডকৃত আনলক/অ্যাড ইভেন্ট (সার্ভার যাচাইবিহীন), এবং <strong>Watch/Download Clicks</strong> হলো ইউজারের ডিরেক্ট লিংক ক্লিক।
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head"><h3>সাম্প্রতিক Watch / Download অ্যাক্টিভিটি</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>সময়</th><th>ভিডিও</th><th>অ্যাকশন</th><th>ইউজার UID</th></tr></thead>
+                <tbody id="recentHistoryBody"><tr><td colspan="4" style="color:var(--muted);">লোড হচ্ছে...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head"><h3>সাম্প্রতিক অ্যাড / আনলক ইভেন্ট</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>সময়</th><th>ইভেন্ট</th><th>ফরম্যাট</th><th>ধাপ</th><th>যাচাই অবস্থা</th></tr></thead>
+                <tbody id="recentEventsBody"><tr><td colspan="5" style="color:var(--muted);">লোড হচ্ছে...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIDEOS TAB -->
+        <section class="tab-pane" id="tab-videos">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>ভিডিও তালিকা</h3>
+              <button class="btn btn-primary" id="openAddVideoBtn" type="button">+ নতুন ভিডিও যোগ করুন</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>থাম্বনেইল</th>
+                    <th>শিরোনাম ও ক্যাটাগরি</th>
+                    <th>সময়কাল</th>
+                    <th>দেখা / ডাউনলোড</th>
+                    <th>স্ট্যাটাস</th>
+                    <th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="videosTableBody"><tr><td colspan="6" style="color:var(--muted);">লোড হচ্ছে...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- CATEGORIES TAB -->
+        <section class="tab-pane" id="tab-categories">
+          <div class="panel-card">
+            <div class="panel-head"><h3>নতুন ক্যাটাগরি যোগ করুন</h3></div>
+            <form id="categoryForm" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;">
+              <div class="field" style="flex:1;min-width:220px;margin-bottom:0;">
+                <label for="newCatName">ক্যাটাগরির নাম</label>
+                <input id="newCatName" type="text" placeholder="যেমন: ট্রেন্ডিং, মিউজিক, টেক" required />
+              </div>
+              <button class="btn btn-primary" type="submit">যোগ করুন</button>
+            </form>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head"><h3>ক্যাটাগরি তালিকা</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ক্রম</th><th>নাম</th><th>স্ট্যাটাস</th><th>অ্যাকশন</th></tr></thead>
+                <tbody id="categoriesTableBody"><tr><td colspan="4" style="color:var(--muted);">লোড হচ্ছে...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- USERS TAB -->
+        <section class="tab-pane" id="tab-users">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>ইউজার তালিকা</h3>
+              <input id="userSearchInput" type="search" placeholder="UID দিয়ে খুঁজুন..." style="max-width:260px;padding:7px 12px;border-radius:10px;background:#0a0c18;border:1px solid var(--border);font-size:13px;" />
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>UID</th>
+                    <th>আজকের দেখা / ডাউনলোড</th>
+                    <th>মোট দেখা / ডাউনলোড / আনলক</th>
+                    <th>ব্যক্তিগত সীমা</th>
+                    <th>স্ট্যাটাস</th>
+                    <th>অ্যাকশন</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"><tr><td colspan="6" style="color:var(--muted);">লোড হচ্ছে...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- WEBSITE & SOCIAL SETTINGS TAB -->
+        <section class="tab-pane" id="tab-settings">
+          <form class="panel-card" id="settingsForm">
+            <div class="panel-head">
+              <h3>ওয়েবসাইট, সোশ্যাল ও Cloudinary সেটিংস</h3>
+              <button class="btn btn-primary" type="submit" id="saveSettingsBtn">সেটিংস সেভ করুন</button>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="setSiteName">ওয়েবসাইটের নাম</label>
+                <input id="setSiteName" type="text" required />
+              </div>
+              <div class="field">
+                <label for="setAdminPanelUrl">অ্যাডমিন প্যানেল URL (GitHub Pages)</label>
+                <input id="setAdminPanelUrl" type="url" placeholder="https://username.github.io/vial-video/admin-panel/" />
+              </div>
+              <div class="field">
+                <label for="setLogoUrl">লোগো URL (ঐচ্ছিক)</label>
+                <input id="setLogoUrl" type="url" placeholder="https://res.cloudinary.com/..." />
+              </div>
+              <div class="field">
+                <label for="setHeroBadge">Hero Badge টেক্সট</label>
+                <input id="setHeroBadge" type="text" />
+              </div>
+              <div class="field">
+                <label for="setHeroTitle">Hero শিরোনাম (প্রথম অংশ)</label>
+                <input id="setHeroTitle" type="text" placeholder="স্বাগতম" />
+              </div>
+              <div class="field">
+                <label for="setHeroHighlight">Hero হাইলাইট (Gradient অংশ)</label>
+                <input id="setHeroHighlight" type="text" placeholder="Vial Video-তে" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="setHeroDesc">Hero বিবরণ</label>
+              <textarea id="setHeroDesc"></textarea>
+            </div>
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="setNotice">নোটিশ মেসেজ (খালি রাখলে লুকাবে)</label>
+                <input id="setNotice" type="text" />
+              </div>
+              <div class="field">
+                <label for="setFooter">ফুটার মেসেজ</label>
+                <input id="setFooter" type="text" />
+              </div>
+              <div class="field">
+                <label for="setTelegramUrl">Telegram Channel URL</label>
+                <input id="setTelegramUrl" type="url" placeholder="https://t.me/yourchannel" />
+              </div>
+              <div class="field">
+                <label for="setWhatsappUrl">WhatsApp Channel URL</label>
+                <input id="setWhatsappUrl" type="url" placeholder="https://whatsapp.com/channel/..." />
+              </div>
+            </div>
+
+            <div class="warn-note" style="margin-top:8px;">
+              <strong>Cloudinary Unsigned Upload সেটিংস:</strong> এখানে শুধুমাত্র Cloud Name ও Unsigned Upload Preset বসাবেন। কখনোই Cloudinary API Secret ফ্রন্টএন্ডে রাখবেন না।
+            </div>
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="setCloudName">Cloudinary Cloud Name</label>
+                <input id="setCloudName" type="text" placeholder="your_cloud_name" />
+              </div>
+              <div class="field">
+                <label for="setUploadPreset">Cloudinary Unsigned Upload Preset</label>
+                <input id="setUploadPreset" type="text" placeholder="vial_unsigned_preset" />
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- UNLOCK & LIMITS TAB -->
+        <section class="tab-pane" id="tab-unlock">
+          <form class="panel-card" id="unlockForm">
+            <div class="panel-head">
+              <h3>আনলক ও ইউজার সীমা সেটিংস</h3>
+              <button class="btn btn-primary" type="submit" id="saveUnlockBtn">সীমা সেভ করুন</button>
+            </div>
+
+            <div class="switch-row">
+              <div>
+                <div style="font-weight:700;font-size:13.5px;">সেশন-ভিত্তিক আনলক চালু রাখুন</div>
+                <div style="font-size:12px;color:var(--muted);">চালু থাকলে প্রতিটি নতুন ভিজিট/সেশনে নির্ধারিত Unlock Step পূরণ করতে হবে।</div>
+              </div>
+              <input id="unlSessionBased" type="checkbox" />
+            </div>
+
+            <div class="form-grid cols-2">
+              <div class="field">
+                <label for="unlWatchSteps">ভিডিও দেখার Unlock Step (প্রতি সেশন)</label>
+                <input id="unlWatchSteps" type="number" min="0" max="20" required />
+              </div>
+              <div class="field">
+                <label for="unlDlSteps">ডাউনলোডের Unlock Step (প্রতি সেশন)</label>
+                <input id="unlDlSteps" type="number" min="0" max="20" required />
+              </div>
+              <div class="field">
+                <label for="unlDailyWatch">দৈনিক ভিডিও দেখার সীমা (0 = সীমাহীন)</label>
+                <input id="unlDailyWatch" type="number" min="0" required />
+              </div>
+              <div class="field">
+                <label for="unlDailyDl">দৈনিক ডাউনলোড সীমা (0 = সীমাহীন)</label>
+                <input id="unlDailyDl" type="number" min="0" required />
+              </div>
+              <div class="field">
+                <label for="unlPerUserWatch">মোট Per-User দেখার সীমা (0 = সীমাহীন)</label>
+                <input id="unlPerUserWatch" type="number" min="0" required />
+              </div>
+              <div class="field">
+                <label for="unlPerUserDl">মোট Per-User ডাউনলোড সীমা (0 = সীমাহীন)</label>
+                <input id="unlPerUserDl" type="number" min="0" required />
+              </div>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Video Add/Edit Modal -->
+  <div class="modal-backdrop" id="videoModalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="videoModalTitle">নতুন ভিডিও যোগ করুন</h3>
+        <button class="modal-close" id="closeVideoModalBtn" type="button">×</button>
+      </div>
+      <form id="videoForm">
+        <input id="vidEditId" type="hidden" />
+        <input id="vidDeleteToken" type="hidden" />
+        <input id="vidPublicId" type="hidden" />
+
+        <div class="field">
+          <label for="vidTitle">ভিডিওর শিরোনাম *</label>
+          <input id="vidTitle" type="text" required placeholder="ভিডিওর নাম লিখুন" />
+        </div>
+
+        <div class="field">
+          <label>থাম্বনেইল আপলোড (Cloudinary Unsigned)</label>
+          <div class="upload-box">
+            <img id="vidThumbPreview" class="upload-preview" alt="Preview" src="data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23080a14'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-size='12' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E" />
+            <div style="flex:1;min-width:180px;display:flex;flex-direction:column;gap:8px;">
+              <input id="vidFileInput" type="file" accept="image/jpeg,image/png,image/webp" style="font-size:12px;" />
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-cyan btn-sm" id="uploadThumbBtn" type="button">আপলোড করুন</button>
+                <button class="btn btn-danger btn-sm" id="removeThumbBtn" type="button">ছবি মুছুন</button>
+              </div>
+              <div class="field-hint" id="uploadStatus">সর্বোচ্চ 3 MB (JPG, PNG, WebP)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="vidThumbUrl">থাম্বনেইল URL *</label>
+          <input id="vidThumbUrl" type="url" required placeholder="https://res.cloudinary.com/..." />
+        </div>
+
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="vidCategory">ক্যাটাগরি *</label>
+            <select id="vidCategory" required></select>
+          </div>
+          <div class="field">
+            <label for="vidDuration">সময়কাল (Duration)</label>
+            <input id="vidDuration" type="text" placeholder="02:48" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="vidWatchUrl">Watch Direct Link *</label>
+          <input id="vidWatchUrl" type="url" required placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="vidDownloadUrl">Download Direct Link</label>
+          <input id="vidDownloadUrl" type="url" placeholder="https://..." />
+        </div>
+        <div class="field">
+          <label for="vidDesc">বিবরণ (Description)</label>
+          <textarea id="vidDesc" placeholder="সংক্ষিপ্ত বিবরণ..."></textarea>
+        </div>
+
+        <div class="switch-row">
+          <span style="font-weight:600;font-size:13px;">ভিডিওটি সক্রিয় (Active) রাখুন</span>
+          <input id="vidActive" type="checkbox" checked />
+        </div>
+
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-ghost" id="cancelVideoModalBtn" type="button">বাতিল</button>
+          <button class="btn btn-primary" id="saveVideoBtn" type="submit">ভিডিও সেভ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- User Edit Modal -->
+  <div class="modal-backdrop" id="userModalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>ইউজার বিস্তারিত ও সীমা</h3>
+        <button class="modal-close" id="closeUserModalBtn" type="button">×</button>
+      </div>
+      <form id="userEditForm">
+        <input id="editUserUid" type="hidden" />
+        <div class="field">
+          <label>ইউজার UID</label>
+          <input id="editUserUidDisplay" type="text" readonly style="opacity:0.75;" />
+        </div>
+        <div class="form-grid cols-2">
+          <div class="field">
+            <label for="editUserWatchLimit">ব্যক্তিগত Watch Limit (খালি = ডিফল্ট)</label>
+            <input id="editUserWatchLimit" type="number" min="0" placeholder="গ্লোবাল সীমা ব্যবহার হবে" />
+          </div>
+          <div class="field">
+            <label for="editUserDlLimit">ব্যক্তিগত Download Limit (খালি = ডিফল্ট)</label>
+            <input id="editUserDlLimit" type="number" min="0" placeholder="গ্লোবাল সীমা ব্যবহার হবে" />
+          </div>
+        </div>
+        <div class="switch-row">
+          <span style="font-weight:600;font-size:13px;">ইউজারকে নিষ্ক্রিয় (Disable) করুন</span>
+          <input id="editUserDisabled" type="checkbox" />
+        </div>
+        <div class="panel-card" style="background:#0a0c18;padding:12px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:8px;">ইউজারের সাম্প্রতিক অ্যাক্টিভিটি</div>
+          <div id="userHistoryList" style="font-size:12px;color:var(--muted);line-height:1.6;">লোড হচ্ছে...</div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-ghost" id="cancelUserModalBtn" type="button">বাতিল</button>
+          <button class="btn btn-primary" type="submit">আপডেট করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Firebase Compat SDKs (Auth + Firestore ONLY — NO Storage, NO Cloud Functions) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =======================================================================
+      // FIREBASE CONFIGURATION (Replace with your real Firebase Project config)
+      // =======================================================================
+      const FIREBASE_CONFIG = {
+        apiKey: "YOUR_FIREBASE_API_KEY",
+        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+        appId: "YOUR_FIREBASE_APP_ID"
+      };
+
+      const EMPTY_THUMB = "data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='100%25' height='100%25' fill='%23080a14'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%2364748b' font-size='12' font-family='sans-serif'%3ENo Image%3C/text%3E%3C/svg%3E";
+      const ALLOWED_IMG_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+      const MAX_IMG_BYTES = 3 * 1024 * 1024; // 3 MB
+
+      const S = {
+        auth: null,
+        db: null,
+        adminUser: null,
+        settings: {},
+        categories: [],
+        videos: [],
+        users: [],
+        adEvents: [],
+        watchHistory: []
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      let toastTimer = null;
+      function toast(msg, isErr) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.toggle('err', !!isErr);
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 3600);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(u) {
+        if (!u) return '';
+        const t = String(u).trim();
+        return /^https?:\/\//i.test(t) ? t : '';
+      }
+
+      function todayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function fmtTime(ts) {
+        if (!ts || !ts.seconds) return '—';
+        try {
+          return new Date(ts.seconds * 1000).toLocaleString('bn-BD', { dateStyle: 'short', timeStyle: 'short' });
+        } catch (e) {
+          return new Date(ts.seconds * 1000).toLocaleString();
+        }
+      }
+
+      function showAuthError(msg) {
+        const b = $('authError');
+        b.textContent = msg;
+        b.classList.add('show');
+      }
+
+      function clearAuthError() {
+        $('authError').classList.remove('show');
+      }
+
+      function isConfigMissing() {
+        return !FIREBASE_CONFIG.apiKey ||
+               FIREBASE_CONFIG.apiKey.includes('YOUR_FIREBASE') ||
+               !FIREBASE_CONFIG.projectId ||
+               FIREBASE_CONFIG.projectId.includes('YOUR_PROJECT_ID');
+      }
+
+      // -----------------------------------------------------------------------
+      // INIT & AUTH
+      // -----------------------------------------------------------------------
+      function init() {
+        if (isConfigMissing()) {
+          showAuthError('admin-panel/index.html ফাইলে FIREBASE_CONFIG বসানো হয়নি। README.txt দেখে আপনার আসল Firebase Config বসান।');
+          $('loginBtn').disabled = true;
+          return;
+        }
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        S.auth = firebase.auth();
+        S.db = firebase.firestore();
+
+        S.auth.onAuthStateChanged(async (user) => {
+          if (!user) {
+            S.adminUser = null;
+            $('appShell').classList.remove('active');
+            $('authScreen').style.display = 'flex';
+            return;
+          }
+          try {
+            const adminDoc = await S.db.collection('admins').doc(user.uid).get();
+            if (!adminDoc.exists || adminDoc.data().active !== true) {
+              await S.auth.signOut();
+              showAuthError('অননুমোদিত অ্যাকাউন্ট! Firebase Firestore-এর "admins" কালেকশনে আপনার UID (' + user.uid + ') active: true হিসেবে যোগ করুন।');
+              return;
+            }
+            S.adminUser = user;
+            $('adminEmailLabel').textContent = user.email || user.uid;
+            $('authScreen').style.display = 'none';
+            $('appShell').classList.add('active');
+            clearAuthError();
+            await loadAllData();
+          } catch (err) {
+            await S.auth.signOut();
+            showAuthError('অ্যাডমিন যাচাই করতে ব্যর্থ: ' + (err.message || err));
+          }
+        });
+      }
+
+      $('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAuthError();
+        const email = $('loginEmail').value.trim();
+        const pass = $('loginPassword').value;
+        $('loginBtn').disabled = true;
+        $('loginBtn').textContent = 'যাচাই হচ্ছে...';
+        try {
+          await S.auth.signInWithEmailAndPassword(email, pass);
+        } catch (err) {
+          showAuthError('লগইন ব্যর্থ: ' + (err.message || err));
+        } finally {
+          $('loginBtn').disabled = false;
+          $('loginBtn').textContent = 'লগইন করুন';
+        }
+      });
+
+      $('logoutBtn').addEventListener('click', () => S.auth.signOut());
+
+      // Navigation
+      const TITLES = {
+        dashboard: 'ড্যাশবোর্ড',
+        videos: 'ভিডিও ম্যানেজমেন্ট',
+        categories: 'ক্যাটাগরি ম্যানেজমেন্ট',
+        users: 'ইউজার ম্যানেজমেন্ট',
+        settings: 'ওয়েবসাইট ও সোশ্যাল সেটিংস',
+        unlock: 'আনলক ও সীমা সেটিংস'
+      };
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab));
+          $('pageTitle').textContent = TITLES[tab] || 'ড্যাশবোর্ড';
+          $('sidebar').classList.remove('open');
+          $('sidebarBackdrop').classList.remove('open');
+        });
+      });
+      $('menuBtn').addEventListener('click', () => {
+        $('sidebar').classList.toggle('open');
+        $('sidebarBackdrop').classList.toggle('open');
+      });
+      $('sidebarBackdrop').addEventListener('click', () => {
+        $('sidebar').classList.remove('open');
+        $('sidebarBackdrop').classList.remove('open');
+      });
+
+      $('refreshAllBtn').addEventListener('click', () => loadAllData(true));
+
+      // -----------------------------------------------------------------------
+      // LOAD ALL FIRESTORE DATA
+      // -----------------------------------------------------------------------
+      async function loadAllData(showMsg) {
+        try {
+          const [setSnap, catSnap, vidSnap, usrSnap, evtSnap, histSnap] = await Promise.all([
+            S.db.collection('settings').doc('public').get(),
+            S.db.collection('settings').doc('categories').get(),
+            S.db.collection('videos').get(),
+            S.db.collection('users').get(),
+            S.db.collection('adEvents').get(),
+            S.db.collection('watchHistory').get()
+          ]);
+
+          S.settings = setSnap.exists ? setSnap.data() : {};
+          S.categories = (catSnap.exists && Array.isArray(catSnap.data().items)) ? catSnap.data().items : [];
+
+          S.videos = vidSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+
+          S.users = usrSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => ((b.lastActiveAt?.seconds || 0) - (a.lastActiveAt?.seconds || 0)));
+
+          S.adEvents = evtSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+
+          S.watchHistory = histSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => ((b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0)));
+
+          renderDashboard();
+          renderVideosTable();
+          renderCategoriesTable();
+          renderUsersTable();
+          fillSettingsForms();
+          if (showMsg) toast('সব ডেটা সফলভাবে রিফ্রেশ হয়েছে।');
+        } catch (err) {
+          toast('ডেটা লোড ব্যর্থ: ' + (err.message || err), true);
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // DASHBOARD
+      // -----------------------------------------------------------------------
+      function renderDashboard() {
+        const tk = todayKey();
+        const todayUsers = S.users.filter((u) => {
+          if (u.todayDate === tk) return true;
+          if (u.lastActiveAt?.seconds) {
+            const d = new Date(u.lastActiveAt.seconds * 1000);
+            const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            return k === tk;
+          }
+          return false;
+        }).length;
+
+        const totalUnlocks = S.users.reduce((acc, u) => acc + (Number(u.totalUnlocks) || 0), 0);
+        const watchClicks = S.watchHistory.filter((h) => h.action === 'watch_click').length;
+        const dlClicks = S.watchHistory.filter((h) => h.action === 'download_click').length;
+
+        $('kpiTotalUsers').textContent = S.users.length;
+        $('kpiTodayUsers').textContent = todayUsers;
+        $('kpiTotalVideos').textContent = S.videos.length;
+        $('kpiTotalUnlocks').textContent = totalUnlocks;
+        $('kpiAdEvents').textContent = S.adEvents.length;
+        $('kpiWatchActivity').textContent = watchClicks;
+        $('kpiDownloadActivity').textContent = dlClicks;
+
+        const hBody = $('recentHistoryBody');
+        const hRows = S.watchHistory.slice(0, 15);
+        hBody.innerHTML = hRows.length ? hRows.map((h) => `
+          <tr>
+            <td>${esc(fmtTime(h.createdAt))}</td>
+            <td>${esc(h.videoTitle || h.videoId)}</td>
+            <td><span class="pill ${h.action === 'watch_click' ? 'pill-cyan' : 'pill-green'}">${esc(h.action)}</span></td>
+            <td style="font-family:monospace;font-size:11.5px;color:var(--muted);">${esc((h.uid || '').slice(0, 12))}...</td>
+          </tr>`).join('') : '<tr><td colspan="4" style="color:var(--muted);">এখনো কোনো অ্যাক্টিভিটি নেই।</td></tr>';
+
+        const eBody = $('recentEventsBody');
+        const eRows = S.adEvents.slice(0, 15);
+        eBody.innerHTML = eRows.length ? eRows.map((ev) => `
+          <tr>
+            <td>${esc(fmtTime(ev.createdAt))}</td>
+            <td>${esc(ev.eventType)}</td>
+            <td>${esc(ev.adFormat || '—')}</td>
+            <td>${esc(ev.stepIndex ?? 0)}</td>
+            <td><span class="pill pill-gold">${ev.verified ? 'Verified' : 'Unverified'}</span></td>
+          </tr>`).join('') : '<tr><td colspan="5" style="color:var(--muted);">এখনো কোনো ইভেন্ট রেকর্ড হয়নি।</td></tr>';
+      }
+
+      // -----------------------------------------------------------------------
+      // VIDEOS CRUD + CLOUDINARY UNSIGNED UPLOAD
+      // -----------------------------------------------------------------------
+      function renderVideosTable() {
+        const body = $('videosTableBody');
+        if (!S.videos.length) {
+          body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">কোনো ভিডিও নেই। "+ নতুন ভিডিও যোগ করুন" বাটনে ক্লিক করুন।</td></tr>';
+          return;
+        }
+        body.innerHTML = S.videos.map((v) => `
+          <tr>
+            <td><img class="thumb-mini" src="${esc(safeUrl(v.thumbnailUrl) || EMPTY_THUMB)}" alt="" loading="lazy" /></td>
+            <td>
+              <div style="font-weight:700;max-width:260px;">${esc(v.title)}</div>
+              <div style="font-size:11.5px;color:var(--cyan);">${esc(v.category || 'সাধারণ')}</div>
+            </td>
+            <td style="font-family:monospace;">${esc(v.duration || '00:00')}</td>
+            <td>${Number(v.views) || 0} / ${Number(v.downloads) || 0}</td>
+            <td><span class="pill ${v.active !== false ? 'pill-green' : 'pill-red'}">${v.active !== false ? 'সক্রিয়' : 'নিষ্ক্রিয়'}</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn btn-ghost btn-sm" data-vid-edit="${esc(v.id)}" type="button">এডিট</button>
+                <button class="btn ${v.active !== false ? 'btn-danger' : 'btn-success'} btn-sm" data-vid-toggle="${esc(v.id)}" type="button">${v.active !== false ? 'বন্ধ' : 'চালু'}</button>
+                <button class="btn btn-danger btn-sm" data-vid-del="${esc(v.id)}" type="button">মুছুন</button>
+              </div>
+            </td>
+          </tr>`).join('');
+
+        body.querySelectorAll('[data-vid-edit]').forEach((b) => {
+          b.addEventListener('click', () => openVideoModal(S.videos.find((x) => x.id === b.dataset.vidEdit)));
+        });
+        body.querySelectorAll('[data-vid-toggle]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const v = S.videos.find((x) => x.id === b.dataset.vidToggle);
+            if (!v) return;
+            try {
+              await S.db.collection('videos').doc(v.id).update({
+                active: v.active === false,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+              toast('ভিডিওর স্ট্যাটাস আপডেট হয়েছে।');
+              await loadAllData();
+            } catch (err) { toast('ত্রুটি: ' + err.message, true); }
+          });
+        });
+        body.querySelectorAll('[data-vid-del]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            const v = S.videos.find((x) => x.id === b.dataset.vidDel);
+            if (!v || !confirm('"' + v.title + '" ভিডিওটি স্থায়ীভাবে মুছতে চান?')) return;
+            try {
+              await S.db.collection('videos').doc(v.id).delete();
+              toast('ভিডিও মুছে ফেলা হয়েছে। (পুরোনো Cloudinary ইমেজ Media Library থেকে মুছুন)');
+              await loadAllData();
+            } catch (err) { toast('মুছতে ব্যর্থ: ' + err.message, true); }
+          });
+        });
+      }
+
+      function populateCategoryDropdown(selected) {
+        const sel = $('vidCategory');
+        const activeCats = S.categories.filter((c) => c && c.name);
+        if (!activeCats.length) {
+          sel.innerHTML = '<option value="সাধারণ">সাধারণ</option>';
+          return;
+        }
+        sel.innerHTML = activeCats.map((c) =>
+          `<option value="${esc(c.name)}" ${c.name === selected ? 'selected' : ''}>${esc(c.name)}</option>`
+        ).join('');
+      }
+
+      function openVideoModal(video) {
+        $('videoForm').reset();
+        $('vidEditId').value = video ? video.id : '';
+        $('vidDeleteToken').value = '';
+        $('vidPublicId').value = video ? (video.thumbnailPublicId || '') : '';
+        $('videoModalTitle').textContent = video ? 'ভিডিও এডিট করুন' : 'নতুন ভিডিও যোগ করুন';
+        $('vidTitle').value = video ? (video.title || '') : '';
+        $('vidThumbUrl').value = video ? (video.thumbnailUrl || '') : '';
+        $('vidThumbPreview').src = (video && safeUrl(video.thumbnailUrl)) ? safeUrl(video.thumbnailUrl) : EMPTY_THUMB;
+        populateCategoryDropdown(video ? video.category : '');
+        $('vidDuration').value = video ? (video.duration || '') : '';
+        $('vidWatchUrl').value = video ? (video.watchUrl || '') : '';
+        $('vidDownloadUrl').value = video ? (video.downloadUrl || '') : '';
+        $('vidDesc').value = video ? (video.description || '') : '';
+        $('vidActive').checked = video ? video.active !== false : true;
+        $('uploadStatus').textContent = 'সর্বোচ্চ 3 MB (JPG, PNG, WebP)';
+        $('videoModalBackdrop').classList.add('open');
+      }
+
+      function closeVideoModal() { $('videoModalBackdrop').classList.remove('open'); }
+      $('openAddVideoBtn').addEventListener('click', () => openVideoModal(null));
+      $('closeVideoModalBtn').addEventListener('click', closeVideoModal);
+      $('cancelVideoModalBtn').addEventListener('click', closeVideoModal);
+
+      $('vidThumbUrl').addEventListener('input', () => {
+        const u = safeUrl($('vidThumbUrl').value);
+        $('vidThumbPreview').src = u || EMPTY_THUMB;
+      });
+
+      $('uploadThumbBtn').addEventListener('click', async () => {
+        const file = $('vidFileInput').files[0];
+        if (!file) { toast('আগে একটি ছবি নির্বাচন করুন।', true); return; }
+        if (!ALLOWED_IMG_TYPES.includes(file.type)) {
+          toast('শুধুমাত্র JPG, PNG অথবা WebP ছবি আপলোড করা যাবে।', true);
+          return;
+        }
+        if (file.size > MAX_IMG_BYTES) {
+          toast('ছবির সাইজ ৩ MB-এর বেশি হতে পারবে না।', true);
+          return;
+        }
+        const cloud = (S.settings.cloudinaryCloudName || '').trim();
+        const preset = (S.settings.cloudinaryUploadPreset || '').trim();
+        if (!cloud || !preset) {
+          toast('আগে "ওয়েবসাইট ও সোশ্যাল" ট্যাবে Cloudinary Cloud Name এবং Unsigned Upload Preset সেভ করুন।', true);
+          return;
+        }
+
+        const btn = $('uploadThumbBtn');
+        btn.disabled = true;
+        $('uploadStatus').textContent = 'Cloudinary-তে আপলোড হচ্ছে...';
+        try {
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('upload_preset', preset);
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/image/upload`, {
+            method: 'POST',
+            body: fd
+          });
+          const data = await res.json();
+          if (!res.ok || !data.secure_url) {
+            throw new Error(data.error?.message || 'আপলোড ব্যর্থ হয়েছে');
+          }
+          $('vidThumbUrl').value = data.secure_url;
+          $('vidThumbPreview').src = data.secure_url;
+          $('vidPublicId').value = data.public_id || '';
+          $('vidDeleteToken').value = data.delete_token || '';
+          $('uploadStatus').textContent = 'আপলোড সফল! URL ফর্মে যুক্ত হয়েছে।';
+          toast('থাম্বনেইল সফলভাবে আপলোড হয়েছে।');
+        } catch (err) {
+          $('uploadStatus').textContent = 'ত্রুটি: ' + (err.message || err);
+          toast('আপলোড ব্যর্থ: ' + (err.message || err), true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('removeThumbBtn').addEventListener('click', async () => {
+        const cloud = (S.settings.cloudinaryCloudName || '').trim();
+        const delToken = $('vidDeleteToken').value.trim();
+        if (cloud && delToken) {
+          try {
+            const fd = new FormData();
+            fd.append('token', delToken);
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloud)}/delete_by_token`, {
+              method: 'POST',
+              body: fd
+            });
+            if (res.ok) {
+              toast('ছবিটি Cloudinary ও ফর্ম থেকে মুছে ফেলা হয়েছে।');
+            } else {
+              toast('ফর্ম থেকে রেফারেন্স মুছে ফেলা হয়েছে। (Cloudinary টোকেনের মেয়াদ শেষ হলে Media Library থেকে মুছুন)');
+            }
+          } catch (e) {
+            toast('ফর্ম থেকে রেফারেন্স মুছে ফেলা হয়েছে।');
+          }
+        } else {
+          toast('ফর্ম থেকে ছবি সরানো হয়েছে। (স্থায়ী ডিলিট করতে Cloudinary Media Library ব্যবহার করুন)');
+        }
+        $('vidThumbUrl').value = '';
+        $('vidPublicId').value = '';
+        $('vidDeleteToken').value = '';
+        $('vidFileInput').value = '';
+        $('vidThumbPreview').src = EMPTY_THUMB;
+        $('uploadStatus').textContent = 'সর্বোচ্চ 3 MB (JPG, PNG, WebP)';
+      });
+
+      $('videoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = $('vidEditId').value.trim();
+        const payload = {
+          title: $('vidTitle').value.trim(),
+          thumbnailUrl: $('vidThumbUrl').value.trim(),
+          thumbnailPublicId: $('vidPublicId').value.trim(),
+          category: $('vidCategory').value.trim() || 'সাধারণ',
+          duration: $('vidDuration').value.trim() || '00:00',
+          watchUrl: $('vidWatchUrl').value.trim(),
+          downloadUrl: $('vidDownloadUrl').value.trim(),
+          description: $('vidDesc').value.trim(),
+          active: $('vidActive').checked,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        };
+
+        const btn = $('saveVideoBtn');
+        btn.disabled = true;
+        try {
+          if (id) {
+            await S.db.collection('videos').doc(id).update(payload);
+            toast('ভিডিও সফলভাবে আপডেট হয়েছে।');
+          } else {
+            payload.views = 0;
+            payload.downloads = 0;
+            payload.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+            await S.db.collection('videos').add(payload);
+            toast('নতুন ভিডিও সফলভাবে যোগ হয়েছে।');
+          }
+          closeVideoModal();
+          await loadAllData();
+        } catch (err) {
+          toast('ভিডিও সেভ ব্যর্থ: ' + (err.message || err), true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // CATEGORIES CRUD
+      // -----------------------------------------------------------------------
+      async function saveCategories(items) {
+        await S.db.collection('settings').doc('categories').set({
+          items: items.map((c, idx) => ({
+            id: c.id || ('cat_' + Date.now() + '_' + idx),
+            name: c.name,
+            order: idx,
+            active: c.active !== false
+          })),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
+
+      function renderCategoriesTable() {
+        const body = $('categoriesTableBody');
+        if (!S.categories.length) {
+          body.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">এখনো কোনো ক্যাটাগরি যোগ করা হয়নি।</td></tr>';
+          return;
+        }
+        const sorted = [...S.categories].sort((a, b) => (a.order || 0) - (b.order || 0));
+        body.innerHTML = sorted.map((c, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td style="font-weight:700;">${esc(c.name)}</td>
+            <td><span class="pill ${c.active !== false ? 'pill-green' : 'pill-red'}">${c.active !== false ? 'সক্রিয়' : 'বন্ধ'}</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn btn-ghost btn-sm" data-cat-up="${i}" type="button" ${i === 0 ? 'disabled' : ''}>↑</button>
+                <button class="btn btn-ghost btn-sm" data-cat-down="${i}" type="button" ${i === sorted.length - 1 ? 'disabled' : ''}>↓</button>
+                <button class="btn btn-ghost btn-sm" data-cat-rename="${i}" type="button">রিনেম</button>
+                <button class="btn ${c.active !== false ? 'btn-danger' : 'btn-success'} btn-sm" data-cat-toggle="${i}" type="button">${c.active !== false ? 'বন্ধ' : 'চালু'}</button>
+                <button class="btn btn-danger btn-sm" data-cat-del="${i}" type="button">মুছুন</button>
+              </div>
+            </td>
+          </tr>`).join('');
+
+        body.querySelectorAll('[data-cat-up]').forEach((b) => b.addEventListener('click', async () => {
+          const i = Number(b.dataset.catUp);
+          [sorted[i - 1], sorted[i]] = [sorted[i], sorted[i - 1]];
+          await saveCategories(sorted); toast('ক্রম আপডেট হয়েছে।'); loadAllData();
+        }));
+        body.querySelectorAll('[data-cat-down]').forEach((b) => b.addEventListener('click', async () => {
+          const i = Number(b.dataset.catDown);
+          [sorted[i + 1], sorted[i]] = [sorted[i], sorted[i + 1]];
+          await saveCategories(sorted); toast('ক্রম আপডেট হয়েছে।'); loadAllData();
+        }));
+        body.querySelectorAll('[data-cat-rename]').forEach((b) => b.addEventListener('click', async () => {
+          const i = Number(b.dataset.catRename);
+          const next = prompt('নতুন ক্যাটাগরি নাম লিখুন:', sorted[i].name);
+          if (!next || !next.trim()) return;
+          sorted[i].name = next.trim();
+          await saveCategories(sorted); toast('ক্যাটাগরি আপডেট হয়েছে।'); loadAllData();
+        }));
+        body.querySelectorAll('[data-cat-toggle]').forEach((b) => b.addEventListener('click', async () => {
+          const i = Number(b.dataset.catToggle);
+          sorted[i].active = sorted[i].active === false;
+          await saveCategories(sorted); toast('স্ট্যাটাস আপডেট হয়েছে।'); loadAllData();
+        }));
+        body.querySelectorAll('[data-cat-del]').forEach((b) => b.addEventListener('click', async () => {
+          const i = Number(b.dataset.catDel);
+          if (!confirm('"' + sorted[i].name + '" ক্যাটাগরি মুছতে চান?')) return;
+          sorted.splice(i, 1);
+          await saveCategories(sorted); toast('ক্যাটাগরি মুছে ফেলা হয়েছে।'); loadAllData();
+        }));
+      }
+
+      $('categoryForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = $('newCatName').value.trim();
+        if (!name) return;
+        const next = [...S.categories, { id: 'cat_' + Date.now(), name, order: S.categories.length, active: true }];
+        try {
+          await saveCategories(next);
+          $('newCatName').value = '';
+          toast('নতুন ক্যাটাগরি যোগ হয়েছে।');
+          await loadAllData();
+        } catch (err) { toast('ত্রুটি: ' + err.message, true); }
+      });
+
+      // -----------------------------------------------------------------------
+      // USERS MANAGEMENT
+      // -----------------------------------------------------------------------
+      function renderUsersTable() {
+        const q = ($('userSearchInput').value || '').trim().toLowerCase();
+        const list = S.users.filter((u) => !q || (u.uid || u.id).toLowerCase().includes(q));
+        const body = $('usersTableBody');
+        if (!list.length) {
+          body.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">কোনো ইউজার পাওয়া যায়নি।</td></tr>';
+          return;
+        }
+        const tk = todayKey();
+        body.innerHTML = list.map((u) => {
+          const uid = u.uid || u.id;
+          const tw = u.todayDate === tk ? (Number(u.todayWatches) || 0) : 0;
+          const td = u.todayDate === tk ? (Number(u.todayDownloads) || 0) : 0;
+          const wOv = u.watchLimitOverride != null && u.watchLimitOverride !== '' ? u.watchLimitOverride : 'ডিফল্ট';
+          const dOv = u.downloadLimitOverride != null && u.downloadLimitOverride !== '' ? u.downloadLimitOverride : 'ডিফল্ট';
+          return `
+            <tr>
+              <td style="font-family:monospace;font-size:11.5px;">${esc(uid.slice(0, 14))}...</td>
+              <td>${tw} / ${td}</td>
+              <td>${Number(u.totalWatches) || 0} / ${Number(u.totalDownloads) || 0} / ${Number(u.totalUnlocks) || 0}</td>
+              <td style="font-size:12px;">W: ${esc(wOv)} | D: ${esc(dOv)}</td>
+              <td><span class="pill ${u.disabled ? 'pill-red' : 'pill-green'}">${u.disabled ? 'নিষ্ক্রিয়' : 'সক্রিয়'}</span></td>
+              <td>
+                <button class="btn btn-ghost btn-sm" data-usr-edit="${esc(uid)}" type="button">বিস্তারিত / সীমা</button>
+              </td>
+            </tr>`;
+        }).join('');
+
+        body.querySelectorAll('[data-usr-edit]').forEach((b) => {
+          b.addEventListener('click', () => openUserModal(b.dataset.usrEdit));
+        });
+      }
+      $('userSearchInput').addEventListener('input', renderUsersTable);
+
+      function openUserModal(uid) {
+        const u = S.users.find((x) => (x.uid || x.id) === uid);
+        if (!u) return;
+        $('editUserUid').value = uid;
+        $('editUserUidDisplay').value = uid;
+        $('editUserWatchLimit').value = u.watchLimitOverride != null ? u.watchLimitOverride : '';
+        $('editUserDlLimit').value = u.downloadLimitOverride != null ? u.downloadLimitOverride : '';
+        $('editUserDisabled').checked = u.disabled === true;
+
+        const hist = S.watchHistory.filter((h) => h.uid === uid).slice(0, 10);
+        $('userHistoryList').innerHTML = hist.length
+          ? hist.map((h) => `• [${esc(fmtTime(h.createdAt))}] <strong>${esc(h.action)}</strong> — ${esc(h.videoTitle || h.videoId)}`).join('<br/>')
+          : 'এই ইউজারের এখনো কোনো অ্যাক্টিভিটি নেই।';
+
+        $('userModalBackdrop').classList.add('open');
+      }
+      function closeUserModal() { $('userModalBackdrop').classList.remove('open'); }
+      $('closeUserModalBtn').addEventListener('click', closeUserModal);
+      $('cancelUserModalBtn').addEventListener('click', closeUserModal);
+
+      $('userEditForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const uid = $('editUserUid').value;
+        const wRaw = $('editUserWatchLimit').value.trim();
+        const dRaw = $('editUserDlLimit').value.trim();
+        try {
+          await S.db.collection('users').doc(uid).update({
+            watchLimitOverride: wRaw === '' ? firebase.firestore.FieldValue.delete() : Number(wRaw),
+            downloadLimitOverride: dRaw === '' ? firebase.firestore.FieldValue.delete() : Number(dRaw),
+            disabled: $('editUserDisabled').checked
+          });
+          toast('ইউজারের তথ্য ও সীমা আপডেট হয়েছে।');
+          closeUserModal();
+          await loadAllData();
+        } catch (err) { toast('আপডেট ব্যর্থ: ' + err.message, true); }
+      });
+
+      // -----------------------------------------------------------------------
+      // WEBSITE & UNLOCK SETTINGS
+      // -----------------------------------------------------------------------
+      function fillSettingsForms() {
+        const s = S.settings;
+        $('setSiteName').value = s.siteName || 'Vial Video';
+        $('setAdminPanelUrl').value = s.adminPanelUrl || '';
+        $('setLogoUrl').value = s.logoUrl || '';
+        $('setHeroBadge').value = s.heroBadge || 'ফ্রি এইচডি ভিডিও ও হাই-স্পিড ডাউনলোড';
+        $('setHeroTitle').value = s.heroTitle || 'স্বাগতম';
+        $('setHeroHighlight').value = s.heroHighlight || 'Vial Video-তে';
+        $('setHeroDesc').value = s.heroDescription || 'যেকোনো ভিডিও দেখতে বা ডাউনলোড করতে নির্ধারিত শর্ত পূরণ করে আনলক করুন।';
+        $('setNotice').value = s.noticeMessage || '';
+        $('setFooter').value = s.footerMessage || '© 2026 Vial Video — সর্বস্বত্ব সংরক্ষিত';
+        $('setTelegramUrl').value = s.telegramUrl || '';
+        $('setWhatsappUrl').value = s.whatsappUrl || '';
+        $('setCloudName').value = s.cloudinaryCloudName || '';
+        $('setUploadPreset').value = s.cloudinaryUploadPreset || '';
+
+        $('unlSessionBased').checked = s.sessionBasedUnlock !== false;
+        $('unlWatchSteps').value = s.unlockStepsWatch != null ? s.unlockStepsWatch : 2;
+        $('unlDlSteps').value = s.unlockStepsDownload != null ? s.unlockStepsDownload : 3;
+        $('unlDailyWatch').value = s.dailyWatchLimit != null ? s.dailyWatchLimit : 20;
+        $('unlDailyDl').value = s.dailyDownloadLimit != null ? s.dailyDownloadLimit : 10;
+        $('unlPerUserWatch').value = s.perUserWatchLimit != null ? s.perUserWatchLimit : 100;
+        $('unlPerUserDl').value = s.perUserDownloadLimit != null ? s.perUserDownloadLimit : 50;
+      }
+
+      $('settingsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('saveSettingsBtn');
+        btn.disabled = true;
+        try {
+          await S.db.collection('settings').doc('public').set({
+            siteName: $('setSiteName').value.trim(),
+            adminPanelUrl: $('setAdminPanelUrl').value.trim(),
+            logoUrl: $('setLogoUrl').value.trim(),
+            heroBadge: $('setHeroBadge').value.trim(),
+            heroTitle: $('setHeroTitle').value.trim(),
+            heroHighlight: $('setHeroHighlight').value.trim(),
+            heroDescription: $('setHeroDesc').value.trim(),
+            noticeMessage: $('setNotice').value.trim(),
+            footerMessage: $('setFooter').value.trim(),
+            telegramUrl: $('setTelegramUrl').value.trim(),
+            whatsappUrl: $('setWhatsappUrl').value.trim(),
+            cloudinaryCloudName: $('setCloudName').value.trim(),
+            cloudinaryUploadPreset: $('setUploadPreset').value.trim(),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          toast('ওয়েবসাইট সেটিংস সফলভাবে সেভ হয়েছে।');
+          await loadAllData();
+        } catch (err) { toast('সেভ ব্যর্থ: ' + err.message, true); }
+        finally { btn.disabled = false; }
+      });
+
+      $('unlockForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = $('saveUnlockBtn');
+        btn.disabled = true;
+        try {
+          await S.db.collection('settings').doc('public').set({
+            sessionBasedUnlock: $('unlSessionBased').checked,
+            unlockStepsWatch: Math.max(0, Number($('unlWatchSteps').value) || 0),
+            unlockStepsDownload: Math.max(0, Number($('unlDlSteps').value) || 0),
+            dailyWatchLimit: Math.max(0, Number($('unlDailyWatch').value) || 0),
+            dailyDownloadLimit: Math.max(0, Number($('unlDailyDl').value) || 0),
+            perUserWatchLimit: Math.max(0, Number($('unlPerUserWatch').value) || 0),
+            perUserDownloadLimit: Math.max(0, Number($('unlPerUserDl').value) || 0),
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, { merge: true });
+          toast('আনলক ও সীমা সেটিংস সেভ হয়েছে।');
+          await loadAllData();
+        } catch (err) { toast('সেভ ব্যর্থ: ' + err.message, true); }
+        finally { btn.disabled = false; }
+      });
+
+      init();
+    })();
+  </script>
+</body>
+</html>
